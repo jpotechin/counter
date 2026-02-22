@@ -6,8 +6,15 @@ import (
 )
 
 func main() {
+	data, _ := os.ReadFile("./words.txt")
+	wordCount := 0
 
-	data, _ := os.ReadFile("./words.txt") // For read access.
+	for _, x := range data {
+		if x == ' ' {
+			wordCount += 1
+		}
+	}
+	wordCount++
 
-	fmt.Println("data:", string(data))
+	fmt.Println(wordCount)
 }
