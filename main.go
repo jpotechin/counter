@@ -7,11 +7,15 @@ import (
 
 func main() {
 	data, _ := os.ReadFile("./words.txt")
-	wordCount := countWords(data)
+	wordCount := CountWords(data)
 	fmt.Println(wordCount)
 }
 
-func countWords(data []byte) int {
+func CountWords(data []byte) int {
+
+	if len(data) < 1 {
+		return 0
+	}
 
 	wordCount := 0
 
@@ -20,6 +24,8 @@ func countWords(data []byte) int {
 			wordCount += 1
 		}
 	}
+
 	wordCount++
+
 	return wordCount
 }
