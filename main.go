@@ -2,30 +2,52 @@ package main
 
 import (
 	"fmt"
+	"log"
 	"os"
+	"strings"
+	"unicode"
 )
 
 func main() {
-	data, _ := os.ReadFile("./words.txt")
-	wordCount := CountWords(data)
+	file, err := os.Open("./words.txt")
+
+	log.SetFlags(0)
+
+	if err != nil {
+		log.Fatalln("failed to read file:", err)
+	}
+
+	wordCount := CountWordsInFile(file)
+
 	fmt.Println(wordCount)
 }
 
-func CountWords(data []byte) int {
-
-	if len(data) < 1 {
-		return 0
-	}
-
+func CountWordsInFile(file *os.File) int {
 	wordCount := 0
+	const bufferSize = 2
+	isInsideWord := false
 
-	for _, x := range data {
-		if x == ' ' {
-			wordCount += 1
+	buffer := make([]byte, bufferSize)
+
+	for {
+		size, err := file.Read(buffer)
+		if err != nil {
+			break
 		}
+
+		isInsideWord = !unicode.IsSpace(rune(buffer[0])) && isInsideWord
+
+		bufferCount := CountWords(buffer[:size])
+		if isInsideWord {
+			bufferCount -= 1
+		}
+		isInsideWord = !unicode.IsSpace(rune(buffer[size-1]))
+		wordCount += bufferCount
 	}
-
-	wordCount++
-
 	return wordCount
+}
+
+func CountWords(data []byte) int {
+	words := strings.Fields(string(data))
+	return len(words)
 }
