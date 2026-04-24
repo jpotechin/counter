@@ -1,12 +1,11 @@
 package main
 
 import (
+	"bufio"
 	"fmt"
+	"io"
 	"log"
 	"os"
-	"strings"
-	"unicode"
-	"unicode/utf8"
 )
 
 func main() {
@@ -18,46 +17,20 @@ func main() {
 		log.Fatalln("failed to read file:", err)
 	}
 
-	wordCount := CountWordsInFile(file)
+	wordCount := CountWords(file)
 
 	fmt.Println(wordCount)
 }
 
-func CountWordsInFile(file *os.File) int {
+func CountWords(file io.Reader) int {
 	wordCount := 0
-	const bufferSize = 2
-	isInsideWord := false
 
-	buffer := make([]byte, bufferSize)
-	leftover := []byte{}
+	scanner := bufio.NewScanner(file)
+	scanner.Split(bufio.ScanWords)
 
-	for {
-		size, err := file.Read(buffer)
-		if err != nil {
-			break
-		}
-
-		subBuffer := append(leftover, buffer[:size]...)
-
-		for len(subBuffer) > 0 {
-			r, rsize := utf8.DecodeRune(subBuffer)
-			if r == utf8.RuneError {
-				break
-			}
-			subBuffer = subBuffer[rsize:]
-
-			if !unicode.IsSpace(r) && !isInsideWord {
-				wordCount++
-			}
-			isInsideWord = !unicode.IsSpace(r)
-		}
-		leftover = leftover[:0]
-		leftover = append(leftover, subBuffer...)
+	for scanner.Scan() {
+		wordCount++
 	}
-	return wordCount
-}
 
-func CountWords(data []byte) int {
-	words := strings.Fields(string(data))
-	return len(words)
+	return wordCount
 }

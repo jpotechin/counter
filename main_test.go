@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 )
 
@@ -23,7 +24,8 @@ func TestCountWords(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
-			result := CountWords([]byte(tc.input))
+			r := strings.NewReader(tc.input)
+			result := CountWords(r)
 			wants := tc.wants
 			if result != wants {
 				t.Logf("expected: %d got: %d", wants, result)
