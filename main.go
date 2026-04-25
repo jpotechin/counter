@@ -1,9 +1,7 @@
 package main
 
 import (
-	"bufio"
 	"fmt"
-	"io"
 	"os"
 )
 
@@ -28,7 +26,7 @@ func main() {
 	}
 
 	if len(filenames) == 0 {
-		wordCount, _ := CountWords(os.Stdin)
+		wordCount := CountWords(os.Stdin)
 		fmt.Println(wordCount)
 	}
 
@@ -38,32 +36,4 @@ func main() {
 	if didError {
 		os.Exit(1)
 	}
-}
-
-func CountWordsInFile(filename string) (int, error) {
-
-	file, err := os.Open(filename)
-
-	if err != nil {
-		return 0, err
-	}
-
-	defer file.Close()
-
-	count, err := CountWords(file)
-
-	return count, err
-}
-
-func CountWords(file io.Reader) (int, error) {
-	wordCount := 0
-
-	scanner := bufio.NewScanner(file)
-	scanner.Split(bufio.ScanWords)
-
-	for scanner.Scan() {
-		wordCount++
-	}
-
-	return wordCount, nil
 }

@@ -25,7 +25,7 @@ func TestCountWords(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			r := strings.NewReader(tc.input)
-			result, _ := CountWords(r)
+			result := CountWords(r)
 			wants := tc.wants
 			if result != wants {
 				t.Logf("expected: %d got: %d", wants, result)
