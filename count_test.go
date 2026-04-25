@@ -87,3 +87,55 @@ func TestCountLines(t *testing.T) {
 		})
 	}
 }
+
+func TestCountBytes(t *testing.T) {
+	testCases := []struct {
+		name  string
+		input string
+		wants int
+	}{
+		{
+			name:  "Simple five words",
+			input: "One Two Three Four Five",
+			wants: 23,
+		},
+		{
+			name:  "empty file",
+			input: "",
+			wants: 0,
+		},
+		{
+			name:  "all spaces",
+			input: "       ",
+			wants: 7,
+		},
+		{
+			name:  "Multi newline string",
+			input: "\n\n\n\n",
+			wants: 4,
+		},
+		{
+			name:  "Multi word line string",
+			input: "One\nTwo\nThree\nFour\nFive\tSix\n",
+			wants: 28,
+		},
+		{
+			name:  "Unicode",
+			input: "®©",
+			wants: 4,
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			r := strings.NewReader(tc.input)
+
+			res := CountBytes(r)
+
+			if res != tc.wants {
+				t.Logf("expected: %d got: %d", tc.wants, res)
+				t.Fail()
+			}
+		})
+	}
+}
