@@ -6,19 +6,28 @@ import (
 	"os"
 )
 
-func CountWordsInFile(filename string) (int, error) {
+type Counts struct {
+	Bytes int
+	Lines int
+	Words int
+}
 
+func CountFile(filename string) (Counts, error) {
 	file, err := os.Open(filename)
-
 	if err != nil {
-		return 0, err
+		return Counts{}, err
 	}
-
 	defer file.Close()
 
-	count := CountWords(file)
+	lineCount := CountLines(file)
+	wordCount := CountWords(file)
+	byteCount := CountBytes(file)
 
-	return count, err
+	return Counts{
+		Bytes: byteCount,
+		Lines: lineCount,
+		Words: wordCount,
+	}, nil
 }
 
 func CountWords(file io.Reader) int {

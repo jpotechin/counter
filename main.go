@@ -13,7 +13,7 @@ func main() {
 	didError := false
 
 	for _, filename := range filenames {
-		wordCount, err := CountWordsInFile(filename)
+		counts, err := CountFile(filename)
 
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "counter:", err)
@@ -21,8 +21,8 @@ func main() {
 			continue
 		}
 
-		total += wordCount
-		fmt.Println(wordCount, filename)
+		total = total + counts.Words
+		fmt.Println(counts.Lines, counts.Words, counts.Bytes, filename)
 	}
 
 	if len(filenames) == 0 {
