@@ -12,6 +12,22 @@ type Counts struct {
 	Words int
 }
 
+func GetCounts(file io.ReadSeeker) Counts {
+	const offsetStart = 0
+
+	lineCount := CountLines(file)
+	file.Seek(offsetStart, io.SeekStart)
+	wordCount := CountWords(file)
+	file.Seek(offsetStart, io.SeekStart)
+	byteCount := CountBytes(file)
+
+	return Counts{
+		Bytes: byteCount,
+		Lines: lineCount,
+		Words: wordCount,
+	}
+}
+
 func CountFile(filename string) (Counts, error) {
 	file, err := os.Open(filename)
 	if err != nil {
@@ -19,15 +35,8 @@ func CountFile(filename string) (Counts, error) {
 	}
 	defer file.Close()
 
-	lineCount := CountLines(file)
-	wordCount := CountWords(file)
-	byteCount := CountBytes(file)
-
-	return Counts{
-		Bytes: byteCount,
-		Lines: lineCount,
-		Words: wordCount,
-	}, nil
+	counts := GetCounts(file)
+	return counts, nil
 }
 
 func CountWords(file io.Reader) int {

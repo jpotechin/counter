@@ -25,7 +25,7 @@ func TestCountWords(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			r := strings.NewReader(tc.input)
-			result := CountWords(r)
+			result := GetCounts(r).Words
 			wants := tc.wants
 			if result != wants {
 				t.Logf("expected: %d got: %d", wants, result)
@@ -78,7 +78,7 @@ func TestCountLines(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			r := strings.NewReader(tc.input)
 
-			res := CountLines(r)
+			res := GetCounts(r).Lines
 
 			if res != tc.wants {
 				t.Logf("expected: %d got: %d", tc.wants, res)
@@ -130,7 +130,34 @@ func TestCountBytes(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			r := strings.NewReader(tc.input)
 
-			res := CountBytes(r)
+			res := GetCounts(r).Bytes
+
+			if res != tc.wants {
+				t.Logf("expected: %d got: %d", tc.wants, res)
+				t.Fail()
+			}
+		})
+	}
+}
+
+func TestGetCounts(t *testing.T) {
+	testCases := []struct {
+		name  string
+		input string
+		wants Counts
+	}{
+		{
+			name:  "Simple five words",
+			input: "One Two Three Four Five\n",
+			wants: Counts{Lines: 1, Words: 5, Bytes: 24},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			r := strings.NewReader(tc.input)
+
+			res := GetCounts(r)
 
 			if res != tc.wants {
 				t.Logf("expected: %d got: %d", tc.wants, res)
