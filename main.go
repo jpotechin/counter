@@ -7,7 +7,7 @@ import (
 
 func main() {
 
-	total := 0
+	total := Counts{}
 	filenames := os.Args[1:]
 
 	didError := false
@@ -21,17 +21,17 @@ func main() {
 			continue
 		}
 
-		total = total + counts.Words
-		fmt.Println(counts.Lines, counts.Words, counts.Bytes, filename)
+		total = total.Add(counts)
+
+		counts.Print(os.Stdout, filename)
 	}
 
 	if len(filenames) == 0 {
-		counts := GetCounts(os.Stdin)
-		fmt.Println(counts.Lines, counts.Words, counts.Bytes)
+		GetCounts(os.Stdin).Print(os.Stdout)
 	}
 
 	if len(filenames) > 1 {
-		fmt.Println(total, "total")
+		total.Print(os.Stdout, "total")
 	}
 	if didError {
 		os.Exit(1)

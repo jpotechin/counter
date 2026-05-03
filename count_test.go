@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"strings"
 	"testing"
 )
@@ -161,6 +162,72 @@ func TestGetCounts(t *testing.T) {
 
 			if res != tc.wants {
 				t.Logf("expected: %d got: %d", tc.wants, res)
+				t.Fail()
+			}
+		})
+	}
+}
+
+func TestPrintCounts(t *testing.T) {
+	type input struct {
+		counts   Counts
+		filename []string
+	}
+	testCases := []struct {
+		name  string
+		input input
+		wants string
+	}{
+		{
+			name:  "Simple five words",
+			input: input{counts: Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}},
+			wants: "1 5 24 words.txt\n",
+		},
+		{
+			name:  "No file name",
+			input: input{counts: Counts{Lines: 1, Words: 4, Bytes: 20}},
+			wants: "1 4 20\n",
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			buffer := &bytes.Buffer{}
+
+			tc.input.counts.Print(buffer, tc.input.filename...)
+
+			if buffer.String() != tc.wants {
+				t.Logf("expected: %s got: %s", tc.wants, buffer.String())
+				t.Fail()
+			}
+		})
+	}
+}
+
+func TestAddCounts(t *testing.T) {
+	type input struct {
+		counts Counts
+		other  Counts
+	}
+	testCases := []struct {
+		name  string
+		input input
+		wants Counts
+	}{
+		{
+			name:  "Simple add by one",
+			input: input{counts: Counts{Lines: 1, Words: 5, Bytes: 24}, other: Counts{Lines: 1, Words: 1, Bytes: 1}},
+			wants: Counts{Lines: 2, Words: 6, Bytes: 25},
+		},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			totals := tc.input.counts
+			res := totals.Add(tc.input.other)
+
+			if res != tc.wants {
+				t.Logf("expected: %v got: %v", tc.wants, res)
 				t.Fail()
 			}
 		})
