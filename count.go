@@ -7,6 +7,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"unicode"
 )
 
 type Counts struct {
@@ -47,20 +48,33 @@ func (c Counts) Print(w io.Writer, opts DisplayOptions, suffixes ...string) {
 
 }
 
-func GetCounts(file io.ReadSeeker) Counts {
-	const offsetStart = 0
+func GetCounts(file io.Reader) Counts {
+	res := Counts{}
 
-	lineCount := CountLines(file)
-	file.Seek(offsetStart, io.SeekStart)
-	wordCount := CountWords(file)
-	file.Seek(offsetStart, io.SeekStart)
-	byteCount := CountBytes(file)
+	reader := bufio.NewReader(file)
+	isInsideWord := false
 
-	return Counts{
-		Bytes: byteCount,
-		Lines: lineCount,
-		Words: wordCount,
+	for {
+		r, size, err := reader.ReadRune()
+		if err != nil {
+			break
+		}
+
+		res.Bytes += size
+		if r == '\n' {
+			res.Lines++
+		}
+
+		isSpace := unicode.IsSpace(r)
+
+		if !isSpace && !isInsideWord {
+			res.Words++
+
+		}
+		isInsideWord = !isSpace
 	}
+
+	return res
 }
 
 func CountFile(filename string) (Counts, error) {
