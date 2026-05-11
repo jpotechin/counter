@@ -1,9 +1,12 @@
-package main
+package counter_test
 
 import (
 	"bytes"
 	"strings"
 	"testing"
+
+	"github.com/jpotechin/counter"
+	"github.com/jpotechin/counter/display"
 )
 
 func TestCountWords(t *testing.T) {
@@ -26,7 +29,7 @@ func TestCountWords(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			r := strings.NewReader(tc.input)
-			result := GetCounts(r).Words
+			result := counter.GetCounts(r).Words
 			wants := tc.wants
 			if result != wants {
 				t.Logf("expected: %d got: %d", wants, result)
@@ -79,7 +82,7 @@ func TestCountLines(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			r := strings.NewReader(tc.input)
 
-			res := GetCounts(r).Lines
+			res := counter.GetCounts(r).Lines
 
 			if res != tc.wants {
 				t.Logf("expected: %d got: %d", tc.wants, res)
@@ -131,7 +134,7 @@ func TestCountBytes(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			r := strings.NewReader(tc.input)
 
-			res := GetCounts(r).Bytes
+			res := counter.GetCounts(r).Bytes
 
 			if res != tc.wants {
 				t.Logf("expected: %d got: %d", tc.wants, res)
@@ -145,12 +148,12 @@ func TestGetCounts(t *testing.T) {
 	testCases := []struct {
 		name  string
 		input string
-		wants Counts
+		wants counter.Counts
 	}{
 		{
 			name:  "Simple five words",
 			input: "One Two Three Four Five\n",
-			wants: Counts{Lines: 1, Words: 5, Bytes: 24},
+			wants: counter.Counts{Lines: 1, Words: 5, Bytes: 24},
 		},
 	}
 
@@ -158,7 +161,7 @@ func TestGetCounts(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			r := strings.NewReader(tc.input)
 
-			res := GetCounts(r)
+			res := counter.GetCounts(r)
 
 			if res != tc.wants {
 				t.Logf("expected: %d got: %d", tc.wants, res)
@@ -170,8 +173,8 @@ func TestGetCounts(t *testing.T) {
 
 func TestPrintCounts(t *testing.T) {
 	type input struct {
-		counts   Counts
-		opt      DisplayOptions
+		counts   counter.Counts
+		opt      display.Options
 		filename []string
 	}
 	testCases := []struct {
@@ -181,38 +184,38 @@ func TestPrintCounts(t *testing.T) {
 	}{
 		{
 			name:  "Simple five words",
-			input: input{counts: Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: DisplayOptions{ShowBytes: true, ShowWords: true, ShowLines: true}},
-			wants: "1 5 24 words.txt\n",
+			input: input{counts: counter.Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: display.Options{ShowBytes: true, ShowWords: true, ShowLines: true}},
+			wants: "1\t5\t24\t words.txt\n",
 		},
 		{
 			name:  "No file name",
-			input: input{counts: Counts{Lines: 1, Words: 4, Bytes: 20}, opt: DisplayOptions{ShowBytes: true, ShowWords: true, ShowLines: true}},
-			wants: "1 4 20\n",
+			input: input{counts: counter.Counts{Lines: 1, Words: 4, Bytes: 20}, opt: display.Options{ShowBytes: true, ShowWords: true, ShowLines: true}},
+			wants: "1\t4\t20\n",
 		},
 		{
 			name:  "Simple five words no option",
-			input: input{counts: Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}},
-			wants: "1 5 24 words.txt\n",
+			input: input{counts: counter.Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}},
+			wants: "1\t5\t24\t words.txt\n",
 		},
 		{
 			name:  "Simple five words show lines",
-			input: input{counts: Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: DisplayOptions{ShowBytes: false, ShowWords: false, ShowLines: true}},
-			wants: "1 words.txt\n",
+			input: input{counts: counter.Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: display.Options{ShowLines: true}},
+			wants: "1\t words.txt\n",
 		},
 		{
 			name:  "Simple five words show words",
-			input: input{counts: Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: DisplayOptions{ShowBytes: false, ShowWords: true, ShowLines: false}},
-			wants: "5 words.txt\n",
+			input: input{counts: counter.Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: display.Options{ShowWords: true}},
+			wants: "5\t words.txt\n",
 		},
 		{
 			name:  "Simple five words show bytes",
-			input: input{counts: Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: DisplayOptions{ShowBytes: true, ShowWords: false, ShowLines: false}},
-			wants: "24 words.txt\n",
+			input: input{counts: counter.Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: display.Options{ShowBytes: true}},
+			wants: "24\t words.txt\n",
 		},
 		{
 			name:  "Simple five words show bytes and line",
-			input: input{counts: Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: DisplayOptions{ShowBytes: true, ShowWords: false, ShowLines: true}},
-			wants: "1 24 words.txt\n",
+			input: input{counts: counter.Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: display.Options{ShowBytes: true, ShowLines: true}},
+			wants: "1\t24\t words.txt\n",
 		},
 	}
 
@@ -232,18 +235,18 @@ func TestPrintCounts(t *testing.T) {
 
 func TestAddCounts(t *testing.T) {
 	type input struct {
-		counts Counts
-		other  Counts
+		counts counter.Counts
+		other  counter.Counts
 	}
 	testCases := []struct {
 		name  string
 		input input
-		wants Counts
+		wants counter.Counts
 	}{
 		{
 			name:  "Simple add by one",
-			input: input{counts: Counts{Lines: 1, Words: 5, Bytes: 24}, other: Counts{Lines: 1, Words: 1, Bytes: 1}},
-			wants: Counts{Lines: 2, Words: 6, Bytes: 25},
+			input: input{counts: counter.Counts{Lines: 1, Words: 5, Bytes: 24}, other: counter.Counts{Lines: 1, Words: 1, Bytes: 1}},
+			wants: counter.Counts{Lines: 2, Words: 6, Bytes: 25},
 		},
 	}
 

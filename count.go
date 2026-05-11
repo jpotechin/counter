@@ -1,4 +1,4 @@
-package main
+package counter
 
 import (
 	"bufio"
@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode"
+
+	"github.com/jpotechin/counter/display"
 )
 
 type Counts struct {
@@ -24,28 +26,29 @@ func (c Counts) Add(other Counts) Counts {
 	return c
 }
 
-func (c Counts) Print(w io.Writer, opts DisplayOptions, suffixes ...string) {
-
-	xs := []string{}
+func (c Counts) Print(w io.Writer, opts display.Options, suffixes ...string) {
+	stats := []string{}
 
 	if opts.ShouldShowLines() {
-		xs = append(xs, strconv.Itoa(c.Lines))
+		stats = append(stats, strconv.Itoa(c.Lines))
 	}
 
 	if opts.ShouldShowWords() {
-		xs = append(xs, strconv.Itoa(c.Words))
+		stats = append(stats, strconv.Itoa(c.Words))
 	}
 
 	if opts.ShouldShowBytes() {
-		xs = append(xs, strconv.Itoa(c.Bytes))
+		stats = append(stats, strconv.Itoa(c.Bytes))
 	}
 
-	xs = append(xs, suffixes...)
+	suffixStr := strings.Join(suffixes, " ")
 
-	line := strings.Join(xs, " ")
+	if suffixStr != "" {
+		fmt.Fprintf(w, "%s\t %s\n", strings.Join(stats, "\t"), suffixStr)
+		return
+	}
 
-	fmt.Fprintln(w, line)
-
+	fmt.Fprintf(w, "%s\n", strings.Join(stats, "\t"))
 }
 
 func GetCounts(file io.Reader) Counts {
