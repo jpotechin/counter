@@ -12,21 +12,23 @@ import (
 )
 
 func main() {
-	opts := display.Options{}
+	args := display.NewOptionsArgs{}
 
-	flag.BoolVar(&opts.ShowWords, "w", false, "Used to toggle whether or not to show word count")
-	flag.BoolVar(&opts.ShowLines, "l", false, "Used to toggle whether or not to show line count")
-	flag.BoolVar(&opts.ShowBytes, "c", false, "Used to toggle whether or not to show byte count")
-	flag.BoolVar(&opts.ShowHeader, "header", false, "Used to toggle whether or not to show header")
+	flag.BoolVar(&args.ShowWords, "w", false, "Used to toggle whether or not to show word count")
+	flag.BoolVar(&args.ShowLines, "l", false, "Used to toggle whether or not to show line count")
+	flag.BoolVar(&args.ShowBytes, "c", false, "Used to toggle whether or not to show byte count")
+	flag.BoolVar(&args.ShowHeader, "header", false, "Used to toggle whether or not to show header")
 
 	flag.Parse()
+
+	opts := display.NewOptions(args)
 
 	wr := tabwriter.NewWriter(os.Stdout, 0, 8, 1, ' ', tabwriter.AlignRight)
 
 	total := counter.Counts{}
 	filenames := flag.Args()
 
-	if opts.ShowHeader {
+	if opts.ShouldShowHeader() {
 		headers := []string{}
 
 		if opts.ShouldShowLines() {

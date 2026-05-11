@@ -174,7 +174,7 @@ func TestGetCounts(t *testing.T) {
 func TestPrintCounts(t *testing.T) {
 	type input struct {
 		counts   counter.Counts
-		opt      display.Options
+		opt      display.NewOptionsArgs
 		filename []string
 	}
 	testCases := []struct {
@@ -184,12 +184,12 @@ func TestPrintCounts(t *testing.T) {
 	}{
 		{
 			name:  "Simple five words",
-			input: input{counts: counter.Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: display.Options{ShowBytes: true, ShowWords: true, ShowLines: true}},
+			input: input{counts: counter.Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: display.NewOptionsArgs{ShowBytes: true, ShowWords: true, ShowLines: true}},
 			wants: "1\t5\t24\t words.txt\n",
 		},
 		{
 			name:  "No file name",
-			input: input{counts: counter.Counts{Lines: 1, Words: 4, Bytes: 20}, opt: display.Options{ShowBytes: true, ShowWords: true, ShowLines: true}},
+			input: input{counts: counter.Counts{Lines: 1, Words: 4, Bytes: 20}, opt: display.NewOptionsArgs{ShowBytes: true, ShowWords: true, ShowLines: true}},
 			wants: "1\t4\t20\n",
 		},
 		{
@@ -199,22 +199,22 @@ func TestPrintCounts(t *testing.T) {
 		},
 		{
 			name:  "Simple five words show lines",
-			input: input{counts: counter.Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: display.Options{ShowLines: true}},
+			input: input{counts: counter.Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: display.NewOptionsArgs{ShowLines: true}},
 			wants: "1\t words.txt\n",
 		},
 		{
 			name:  "Simple five words show words",
-			input: input{counts: counter.Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: display.Options{ShowWords: true}},
+			input: input{counts: counter.Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: display.NewOptionsArgs{ShowWords: true}},
 			wants: "5\t words.txt\n",
 		},
 		{
 			name:  "Simple five words show bytes",
-			input: input{counts: counter.Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: display.Options{ShowBytes: true}},
+			input: input{counts: counter.Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: display.NewOptionsArgs{ShowBytes: true}},
 			wants: "24\t words.txt\n",
 		},
 		{
 			name:  "Simple five words show bytes and line",
-			input: input{counts: counter.Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: display.Options{ShowBytes: true, ShowLines: true}},
+			input: input{counts: counter.Counts{Lines: 1, Words: 5, Bytes: 24}, filename: []string{"words.txt"}, opt: display.NewOptionsArgs{ShowBytes: true, ShowLines: true}},
 			wants: "1\t24\t words.txt\n",
 		},
 	}
@@ -223,7 +223,7 @@ func TestPrintCounts(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			buffer := &bytes.Buffer{}
 
-			tc.input.counts.Print(buffer, tc.input.opt, tc.input.filename...)
+			tc.input.counts.Print(buffer, display.NewOptions(tc.input.opt), tc.input.filename...)
 
 			if buffer.String() != tc.wants {
 				t.Logf("expected: %s got: %s", tc.wants, buffer.String())
