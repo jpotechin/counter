@@ -4,7 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
-	"strings"
+	"sync"
 	"text/tabwriter"
 
 	"github.com/jpotechin/counter"
@@ -23,58 +23,49 @@ func main() {
 
 	opts := display.NewOptions(args)
 
-	wr := tabwriter.NewWriter(os.Stdout, 0, 8, 1, ' ', tabwriter.AlignRight)
+	tw := tabwriter.NewWriter(os.Stdout, 0, 8, 1, ' ', tabwriter.AlignRight)
 
 	total := counter.Counts{}
 	filenames := flag.Args()
 
-	if opts.ShouldShowHeader() {
-		headers := []string{}
-
-		if opts.ShouldShowLines() {
-			headers = append(headers, "lines")
-		}
-
-		if opts.ShouldShowWords() {
-			headers = append(headers, "words")
-		}
-
-		if opts.ShouldShowBytes() {
-			headers = append(headers, "bytes")
-		}
-
-		if len(filenames) > 0 {
-			headers = append(headers, " file")
-		}
-
-		fmt.Fprintln(wr, strings.Join(headers, "\t"))
-	}
+	display.PrintHeader(tw, opts, len(filenames) > 0)
 
 	didError := false
 
+	wg := sync.WaitGroup{}
+	wg.Add(len(filenames))
+
+	l := sync.Mutex{}
+
 	for _, filename := range filenames {
-		counts, err := counter.CountFile(filename)
+		go func() {
+			defer wg.Done()
+			counts, err := counter.CountFile(filename)
 
-		if err != nil {
-			fmt.Fprintln(wr, "counter:", err)
-			didError = true
-			continue
-		}
+			if err != nil {
+				fmt.Fprintln(tw, "counter:", err)
+				didError = true
+				return
+			}
+			l.Lock()
+			defer l.Unlock()
+			total = total.Add(counts)
+			counts.Print(tw, opts, filename)
 
-		total = total.Add(counts)
-
-		counts.Print(wr, opts, filename)
+		}()
 	}
 
+	wg.Wait()
+
 	if len(filenames) == 0 {
-		counter.GetCounts(os.Stdin).Print(wr, opts)
+		counter.GetCounts(os.Stdin).Print(tw, opts)
 	}
 
 	if len(filenames) > 1 {
-		total.Print(wr, opts, "total")
+		total.Print(tw, opts, "total")
 	}
 
-	wr.Flush()
+	tw.Flush()
 
 	if didError {
 		os.Exit(1)
