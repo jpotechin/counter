@@ -11,6 +11,11 @@ import (
 	"github.com/jpotechin/counter/display"
 )
 
+type FileCountsResult struct {
+	counts   counter.Counts
+	filename string
+}
+
 func main() {
 	args := display.NewOptionsArgs{}
 
@@ -25,7 +30,7 @@ func main() {
 
 	tw := tabwriter.NewWriter(os.Stdout, 0, 8, 1, ' ', tabwriter.AlignRight)
 
-	total := counter.Counts{}
+	totals := counter.Counts{}
 	filenames := flag.Args()
 
 	display.PrintHeader(tw, opts, len(filenames) > 0)
@@ -34,8 +39,7 @@ func main() {
 
 	wg := sync.WaitGroup{}
 	wg.Add(len(filenames))
-
-	l := sync.Mutex{}
+	ch := make(chan FileCountsResult)
 
 	for _, filename := range filenames {
 		go func() {
@@ -47,22 +51,26 @@ func main() {
 				didError = true
 				return
 			}
-			l.Lock()
-			defer l.Unlock()
-			total = total.Add(counts)
-			counts.Print(tw, opts, filename)
 
+			ch <- FileCountsResult{counts: counts, filename: filename}
 		}()
 	}
 
-	wg.Wait()
+	go func() {
+		wg.Wait()
+		close(ch)
+	}()
+	for res := range ch {
+		totals = totals.Add(res.counts)
+		res.counts.Print(tw, opts, res.filename)
+	}
 
 	if len(filenames) == 0 {
 		counter.GetCounts(os.Stdin).Print(tw, opts)
 	}
 
 	if len(filenames) > 1 {
-		total.Print(tw, opts, "total")
+		totals.Print(tw, opts, "total")
 	}
 
 	tw.Flush()
