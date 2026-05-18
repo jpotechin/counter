@@ -14,6 +14,7 @@ import (
 type FileCountsResult struct {
 	counts   counter.Counts
 	filename string
+	err      error
 }
 
 func main() {
@@ -37,30 +38,14 @@ func main() {
 
 	didError := false
 
-	wg := sync.WaitGroup{}
-	wg.Add(len(filenames))
-	ch := make(chan FileCountsResult)
+	ch := CountFiles(filenames)
 
-	for _, filename := range filenames {
-		go func() {
-			defer wg.Done()
-			counts, err := counter.CountFile(filename)
-
-			if err != nil {
-				fmt.Fprintln(tw, "counter:", err)
-				didError = true
-				return
-			}
-
-			ch <- FileCountsResult{counts: counts, filename: filename}
-		}()
-	}
-
-	go func() {
-		wg.Wait()
-		close(ch)
-	}()
 	for res := range ch {
+		if res.err != nil {
+			didError = true
+			fmt.Fprintln(os.Stderr, "counter:", res.err)
+			continue
+		}
 		totals = totals.Add(res.counts)
 		res.counts.Print(tw, opts, res.filename)
 	}
@@ -78,4 +63,31 @@ func main() {
 	if didError {
 		os.Exit(1)
 	}
+}
+
+func CountFiles(filenames []string) <-chan FileCountsResult {
+	ch := make(chan FileCountsResult)
+
+	wg := sync.WaitGroup{}
+	wg.Add(len(filenames))
+
+	for _, filename := range filenames {
+		go func(filename string) {
+			defer wg.Done()
+			res, err := counter.CountFile(filename)
+
+			ch <- FileCountsResult{
+				counts:   res,
+				filename: filename,
+				err:      err,
+			}
+		}(filename)
+	}
+
+	go func() {
+		wg.Wait()
+		close(ch)
+	}()
+
+	return ch
 }

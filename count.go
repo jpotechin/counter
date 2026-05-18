@@ -51,7 +51,47 @@ func (c Counts) Print(w io.Writer, opts display.Options, suffixes ...string) {
 	fmt.Fprintf(w, "%s\n", strings.Join(stats, "\t"))
 }
 
-func GetCounts(file io.Reader) Counts {
+func GetCounts(r io.Reader) Counts {
+	bytesReader, bytesWriter := io.Pipe()
+	wordsReader, wordsWriter := io.Pipe()
+	linesReader, linesWriter := io.Pipe()
+
+	w := io.MultiWriter(bytesWriter, wordsWriter, linesWriter)
+
+	chBytes := make(chan int, 1)
+	chWords := make(chan int, 1)
+	chLines := make(chan int, 1)
+
+	go func() {
+		defer close(chBytes)
+		chBytes <- CountBytes(bytesReader)
+	}()
+	go func() {
+		defer close(chWords)
+		chWords <- CountWords(wordsReader)
+	}()
+	go func() {
+		defer close(chLines)
+		chLines <- CountLines(linesReader)
+	}()
+
+	io.Copy(w, r)
+	bytesWriter.Close()
+	wordsWriter.Close()
+	linesWriter.Close()
+
+	bytesCount := <-chBytes
+	linesCount := <-chLines
+	wordsCount := <-chWords
+
+	return Counts{
+		Bytes: bytesCount,
+		Lines: linesCount,
+		Words: wordsCount,
+	}
+}
+
+func GetCountsSinglePass(file io.Reader) Counts {
 	res := Counts{}
 
 	reader := bufio.NewReader(file)
