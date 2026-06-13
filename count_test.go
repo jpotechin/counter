@@ -190,7 +190,7 @@ func TestPrintCounts(t *testing.T) {
 		{
 			name:  "No file name",
 			input: input{counts: counter.Counts{Lines: 1, Words: 4, Bytes: 20}, opt: display.NewOptionsArgs{ShowBytes: true, ShowWords: true, ShowLines: true}},
-			wants: "1\t4\t20\n",
+			wants: "1 4 20\n",
 		},
 		{
 			name:  "Simple five words no option",

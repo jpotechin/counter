@@ -48,7 +48,7 @@ func (c Counts) Print(w io.Writer, opts display.Options, suffixes ...string) {
 		return
 	}
 
-	fmt.Fprintf(w, "%s\n", strings.Join(stats, "\t"))
+	fmt.Fprintf(w, "%s\n", strings.Join(stats, " "))
 }
 
 func GetCounts(r io.Reader) Counts {
