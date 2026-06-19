@@ -105,3 +105,59 @@ func TestNoExist(t *testing.T) {
 		t.Fatalf("Stderr is not correct, wanted %q got %q", wantsStdout, stdout.String())
 	}
 }
+
+func TestFlags(t *testing.T) {
+	file, err := createFile("one two three four file\none two three\n")
+
+	if err != nil {
+		t.Fatal("could not create file")
+	}
+	defer os.Remove(file.Name())
+
+	testCases := []struct {
+		name  string
+		wants string
+		flags []string
+	}{
+		{
+			name:  "line flag",
+			wants: fmt.Sprintf(" 2 %s\n", file.Name()),
+			flags: []string{"-l"},
+		},
+		{
+			name:  "bytes flag",
+			wants: fmt.Sprintf(" 38 %s\n", file.Name()),
+			flags: []string{"-c"},
+		},
+		{
+			name:  "words flag",
+			wants: fmt.Sprintf(" 8 %s\n", file.Name()),
+			flags: []string{"-w"},
+		},
+	}
+
+	for _, tc := range testCases {
+
+		t.Run(tc.name, func(t *testing.T) {
+			inputs := append(tc.flags, file.Name())
+			cmd, err := getCommand(inputs...)
+			if err != nil {
+				t.Log("failed to get command:", err)
+				t.Fail()
+			}
+
+			stdout := &bytes.Buffer{}
+			cmd.Stdout = stdout
+			if err := cmd.Run(); err != nil {
+				t.Log("failed to run command:", err)
+				t.Fail()
+			}
+
+			output := stdout.String()
+
+			if output != tc.wants {
+				t.Fatalf("output did not match expectation: got %q wanted %q", output, tc.wants)
+			}
+		})
+	}
+}

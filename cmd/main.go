@@ -15,6 +15,7 @@ type FileCountsResult struct {
 	counts   counter.Counts
 	filename string
 	err      error
+	idx      int
 }
 
 func main() {
@@ -40,7 +41,13 @@ func main() {
 
 	ch := CountFiles(filenames)
 
+	results := make([]FileCountsResult, len(filenames))
+
 	for res := range ch {
+		results[res.idx] = res
+	}
+
+	for _, res := range results {
 		if res.err != nil {
 			didError = true
 			fmt.Fprintln(os.Stderr, "counter:", res.err)
@@ -55,7 +62,7 @@ func main() {
 	}
 
 	if len(filenames) > 1 {
-		totals.Print(tw, opts, "total")
+		totals.Print(tw, opts, "totals")
 	}
 
 	tw.Flush()
@@ -71,7 +78,7 @@ func CountFiles(filenames []string) <-chan FileCountsResult {
 	wg := sync.WaitGroup{}
 	wg.Add(len(filenames))
 
-	for _, filename := range filenames {
+	for i, filename := range filenames {
 		go func(filename string) {
 			defer wg.Done()
 			res, err := counter.CountFile(filename)
@@ -80,6 +87,7 @@ func CountFiles(filenames []string) <-chan FileCountsResult {
 				counts:   res,
 				filename: filename,
 				err:      err,
+				idx:      i,
 			}
 		}(filename)
 	}
