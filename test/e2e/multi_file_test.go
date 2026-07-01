@@ -1,10 +1,11 @@
 package e2e
 
 import (
-	"bytes"
 	"fmt"
 	"os"
 	"testing"
+
+	"github.com/jpotechin/counter/test/assert"
 )
 
 func TestMultipleFiles(t *testing.T) {
@@ -34,19 +35,16 @@ func TestMultipleFiles(t *testing.T) {
 		t.Fatal("Failed to create command", err)
 	}
 
-	stdout := &bytes.Buffer{}
-	cmd.Stdout = stdout
+	output, err := cmd.Output()
 
-	if err := cmd.Run(); err != nil {
+	if err != nil {
 		t.Fatal("failed to run command:", err)
 	}
 
 	wants := fmt.Sprintf(" 1 5 24 %s\n 2 3 13 %s\n 0 0  0 %s\n 3 8 37 totals\n", fileA.Name(), fileB.Name(), fileC.Name())
 
-	res := stdout.String()
+	res := string(output)
 
-	if wants != res {
-		t.Logf("expected: %s got: %s", wants, res)
-		t.Fail()
-	}
+	assert.Equal(t, wants, res)
+
 }

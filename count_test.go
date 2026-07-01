@@ -7,6 +7,7 @@ import (
 
 	"github.com/jpotechin/counter"
 	"github.com/jpotechin/counter/display"
+	"github.com/jpotechin/counter/test/assert"
 )
 
 func TestCountWords(t *testing.T) {
@@ -29,12 +30,9 @@ func TestCountWords(t *testing.T) {
 	for _, tc := range testCases {
 		t.Run(tc.name, func(t *testing.T) {
 			r := strings.NewReader(tc.input)
-			result := counter.GetCounts(r).Words
+			res := counter.GetCounts(r).Words
 			wants := tc.wants
-			if result != wants {
-				t.Logf("expected: %d got: %d", wants, result)
-				t.Fail()
-			}
+			assert.Equal(t, wants, res)
 
 		})
 	}
@@ -84,10 +82,8 @@ func TestCountLines(t *testing.T) {
 
 			res := counter.GetCounts(r).Lines
 
-			if res != tc.wants {
-				t.Logf("expected: %d got: %d", tc.wants, res)
-				t.Fail()
-			}
+			assert.Equal(t, tc.wants, res)
+
 		})
 	}
 }
@@ -136,10 +132,8 @@ func TestCountBytes(t *testing.T) {
 
 			res := counter.GetCounts(r).Bytes
 
-			if res != tc.wants {
-				t.Logf("expected: %d got: %d", tc.wants, res)
-				t.Fail()
-			}
+			assert.Equal(t, tc.wants, res)
+
 		})
 	}
 }
@@ -163,10 +157,7 @@ func TestGetCounts(t *testing.T) {
 
 			res := counter.GetCounts(r)
 
-			if res != tc.wants {
-				t.Logf("expected: %d got: %d", tc.wants, res)
-				t.Fail()
-			}
+			assert.Equal(t, tc.wants, res)
 		})
 	}
 }
@@ -225,10 +216,8 @@ func TestPrintCounts(t *testing.T) {
 
 			tc.input.counts.Print(buffer, display.NewOptions(tc.input.opt), tc.input.filename...)
 
-			if buffer.String() != tc.wants {
-				t.Logf("expected: %s got: %s", tc.wants, buffer.String())
-				t.Fail()
-			}
+			assert.Equal(t, tc.wants, buffer.String())
+
 		})
 	}
 }
@@ -255,10 +244,7 @@ func TestAddCounts(t *testing.T) {
 			totals := tc.input.counts
 			res := totals.Add(tc.input.other)
 
-			if res != tc.wants {
-				t.Logf("expected: %v got: %v", tc.wants, res)
-				t.Fail()
-			}
+			assert.Equal(t, tc.wants, res)
 		})
 	}
 }

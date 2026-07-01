@@ -6,6 +6,8 @@ import (
 	"os"
 	"strings"
 	"testing"
+
+	"github.com/jpotechin/counter/test/assert"
 )
 
 func TestStd(t *testing.T) {
@@ -23,9 +25,7 @@ func TestStd(t *testing.T) {
 		t.Fatal("Failed to run command", err)
 	}
 	wants := "1 3 14\n"
-	if wants != output.String() {
-		t.Fatalf("stdout is not correct, wanted %q got %q", wants, output.String())
-	}
+	assert.Equal(t, wants, output.String(), "stdout is not correct")
 
 }
 
@@ -65,9 +65,8 @@ func TestSingleFile(t *testing.T) {
 
 	wants := fmt.Sprintf(" 2 9 37 %s\n", file.Name())
 
-	if output.String() != wants {
-		t.Fatalf("stdout is not correct, wanted %q got %q", wants, output.String())
-	}
+	assert.Equal(t, wants, output.String(), "stdout is not correct")
+
 }
 
 func TestNoExist(t *testing.T) {
@@ -96,14 +95,10 @@ func TestNoExist(t *testing.T) {
 		t.Log("expected error of exit status 1. got:", err.Error())
 		t.Fail()
 	}
+	assert.Equal(t, wantsStderr, stderr.String(), "Stderr is not correct, wanted")
 
-	if stderr.String() != wantsStderr {
-		t.Fatalf("Stderr is not correct, wanted %q got %q", wantsStderr, stderr.String())
-	}
+	assert.Equal(t, wantsStdout, stdout.String(), "Stderr is not correct")
 
-	if stdout.String() != wantsStdout {
-		t.Fatalf("Stderr is not correct, wanted %q got %q", wantsStdout, stdout.String())
-	}
 }
 
 func TestFlags(t *testing.T) {
@@ -155,9 +150,7 @@ func TestFlags(t *testing.T) {
 
 			output := stdout.String()
 
-			if output != tc.wants {
-				t.Fatalf("output did not match expectation: got %q wanted %q", output, tc.wants)
-			}
+			assert.Equal(t, tc.wants, output, "output did not match expectation")
 		})
 	}
 }
