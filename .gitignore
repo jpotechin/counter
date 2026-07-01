@@ -4,3 +4,5 @@ counter
 
 lots_of_words.txt
 utf8.txt
+test/e2e/main_test.go
+cmd.help.txt

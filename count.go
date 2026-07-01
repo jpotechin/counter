@@ -1,4 +1,4 @@
-package main
+package counter
 
 import (
 	"bufio"
@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode"
+
+	"github.com/jpotechin/counter/display"
 )
 
 type Counts struct {
@@ -24,31 +26,72 @@ func (c Counts) Add(other Counts) Counts {
 	return c
 }
 
-func (c Counts) Print(w io.Writer, opts DisplayOptions, suffixes ...string) {
-
-	xs := []string{}
+func (c Counts) Print(w io.Writer, opts display.Options, suffixes ...string) {
+	stats := []string{}
 
 	if opts.ShouldShowLines() {
-		xs = append(xs, strconv.Itoa(c.Lines))
+		stats = append(stats, strconv.Itoa(c.Lines))
 	}
 
 	if opts.ShouldShowWords() {
-		xs = append(xs, strconv.Itoa(c.Words))
+		stats = append(stats, strconv.Itoa(c.Words))
 	}
 
 	if opts.ShouldShowBytes() {
-		xs = append(xs, strconv.Itoa(c.Bytes))
+		stats = append(stats, strconv.Itoa(c.Bytes))
 	}
 
-	xs = append(xs, suffixes...)
+	suffixStr := strings.Join(suffixes, " ")
 
-	line := strings.Join(xs, " ")
+	if suffixStr != "" {
+		fmt.Fprintf(w, "%s\t %s\n", strings.Join(stats, "\t"), suffixStr)
+		return
+	}
 
-	fmt.Fprintln(w, line)
-
+	fmt.Fprintf(w, "%s\n", strings.Join(stats, " "))
 }
 
-func GetCounts(file io.Reader) Counts {
+func GetCounts(r io.Reader) Counts {
+	bytesReader, bytesWriter := io.Pipe()
+	wordsReader, wordsWriter := io.Pipe()
+	linesReader, linesWriter := io.Pipe()
+
+	w := io.MultiWriter(bytesWriter, wordsWriter, linesWriter)
+
+	chBytes := make(chan int, 1)
+	chWords := make(chan int, 1)
+	chLines := make(chan int, 1)
+
+	go func() {
+		defer close(chBytes)
+		chBytes <- CountBytes(bytesReader)
+	}()
+	go func() {
+		defer close(chWords)
+		chWords <- CountWords(wordsReader)
+	}()
+	go func() {
+		defer close(chLines)
+		chLines <- CountLines(linesReader)
+	}()
+
+	io.Copy(w, r)
+	bytesWriter.Close()
+	wordsWriter.Close()
+	linesWriter.Close()
+
+	bytesCount := <-chBytes
+	linesCount := <-chLines
+	wordsCount := <-chWords
+
+	return Counts{
+		Bytes: bytesCount,
+		Lines: linesCount,
+		Words: wordsCount,
+	}
+}
+
+func GetCountsSinglePass(file io.Reader) Counts {
 	res := Counts{}
 
 	reader := bufio.NewReader(file)
